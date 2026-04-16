@@ -706,6 +706,21 @@ def dashboard():
     return render_template("dashboard.html")
 
 
+@app.route("/profile")
+def profile():
+    if 'user' not in session:
+        return redirect(url_for('login'))
+    user_email = session.get('user', '')
+    user_name  = session.get('name', user_email.split('@')[0].capitalize())
+    # Generate avatar initials from name or email
+    parts   = user_name.strip().split()
+    initials = (parts[0][0] + (parts[-1][0] if len(parts) > 1 else '')).upper()
+    return render_template("profile.html",
+                           name=user_name,
+                           email=user_email,
+                           initials=initials)
+
+
 # ════════════════════════════════════════════════
 # DETECTION API ROUTES
 # ════════════════════════════════════════════════

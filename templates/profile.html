@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — YOLOsense Fall Detection System</title>
+  <meta name="description" content="View your YOLOsense account profile and details.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <style>
+    /* ── Profile Page Specific Styles ── */
+    .profile-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 24px;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% -5%, rgba(20,184,166,0.13) 0%, transparent 65%),
+        var(--bg);
+    }
+
+    .profile-container {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    /* ── Page Header ── */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .profile-header a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color .2s;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+    .profile-header a:hover {
+      color: var(--teal);
+      border-color: var(--border-teal);
+      background: var(--teal-dim);
+    }
+    .profile-back-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1;
+    }
+
+    /* ── Main Glass Card ── */
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      transition: box-shadow .3s;
+    }
+    .profile-card:hover {
+      box-shadow: 0 24px 80px rgba(20,184,166,0.08);
+    }
+
+    /* ── Card Top Banner ── */
+    .profile-banner {
+      height: 110px;
+      background: linear-gradient(135deg,
+        rgba(20,184,166,0.22) 0%,
+        rgba(34,197,94,0.12) 50%,
+        rgba(20,184,166,0.08) 100%);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .profile-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%2314B8A6' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ── Avatar ── */
+    .profile-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -52px;
+      position: relative;
+      z-index: 2;
+    }
+    .profile-avatar {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #000;
+      border: 4px solid var(--bg-card);
+      box-shadow: 0 0 30px var(--teal-glow), 0 0 0 1px var(--border-teal);
+      letter-spacing: .02em;
+      animation: avatar-glow 3s ease-in-out infinite;
+    }
+    @keyframes avatar-glow {
+      0%, 100% { box-shadow: 0 0 30px var(--teal-glow), 0 0 0 1px var(--border-teal); }
+      50%       { box-shadow: 0 0 48px rgba(20,184,166,0.5), 0 0 0 1px var(--teal); }
+    }
+
+    /* ── Name & Role ── */
+    .profile-identity {
+      text-align: center;
+      padding: 20px 32px 0;
+    }
+    .profile-name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .profile-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--teal-dim);
+      border: 1px solid var(--border-teal);
+      border-radius: 99px;
+      padding: 5px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .profile-role .pulse-dot { color: var(--teal); }
+
+    /* ── Info Rows ── */
+    .profile-info {
+      padding: 32px;
+    }
+    .info-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      transition: border-color .25s, background .25s;
+    }
+    .info-row:hover {
+      border-color: var(--border-teal);
+      background: rgba(20,184,166,0.03);
+    }
+    .info-row:last-child { margin-bottom: 0; }
+
+    .info-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--teal-dim);
+      border: 1px solid var(--border-teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+    .info-content { flex: 1; min-width: 0; }
+    .info-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Account Stats ── */
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      overflow: hidden;
+      margin-top: 24px;
+    }
+    .stat-cell {
+      background: var(--bg-card);
+      padding: 22px 16px;
+      text-align: center;
+      transition: background .2s;
+    }
+    .stat-cell:hover { background: var(--bg-card2); }
+    .stat-cell .val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--teal);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-cell .lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── Action Buttons ── */
+    .profile-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .profile-actions a {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .profile-page { padding: 40px 16px; }
+      .profile-info { padding: 24px 16px; }
+      .profile-name { font-size: 1.3rem; }
+      .profile-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="profile-page">
+    <div class="profile-container">
+
+      <!-- ── Page Header ── -->
+      <div class="profile-header">
+        <a href="/dashboard">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Back to Dashboard
+        </a>
+        <span class="profile-back-label">My Profile</span>
+      </div>
+
+      <!-- ── Main Card ── -->
+      <div class="profile-card">
+
+        <!-- Banner -->
+        <div class="profile-banner"></div>
+
+        <!-- Avatar -->
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar">{{ initials }}</div>
+        </div>
+
+        <!-- Identity -->
+        <div class="profile-identity" style="margin-bottom: 8px; margin-top: 16px;">
+          <div class="profile-name">{{ name }}</div>
+          <div style="margin-top: 10px;">
+            <span class="profile-role">
+              <span class="pulse-dot"></span>
+              Active Account
+            </span>
+          </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="profile-info">
+          <div class="info-section-label">Account Information</div>
+
+          <!-- Name -->
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Full Name</div>
+              <div class="info-value">{{ name }}</div>
+            </div>
+          </div>
+
+          <!-- Email -->
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <polyline points="2,4 12,13 22,4"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Email Address</div>
+              <div class="info-value">{{ email }}</div>
+            </div>
+          </div>
+
+          <!-- Account Type -->
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">Account Type</div>
+              <div class="info-value" style="color: var(--teal);">Operator</div>
+            </div>
+          </div>
+
+          <!-- System -->
+          <div class="info-row">
+            <div class="info-icon">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="info-content">
+              <div class="info-label">System</div>
+              <div class="info-value">YOLOsense — Real-Time Fall Detection</div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="profile-actions">
+            <a href="/dashboard" class="btn btn-primary">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Go to Dashboard
+            </a>
+            <a href="/logout" class="btn btn-ghost">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Logout
+            </a>
+          </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="profile-stats">
+          <div class="stat-cell">
+            <div class="val">✓</div>
+            <div class="lbl">Authenticated</div>
+          </div>
+          <div class="stat-cell">
+            <div class="val">
+              <svg width="22" height="22" fill="none" stroke="var(--teal)" stroke-width="2.5" viewBox="0 0 24 24" style="display:inline-block;vertical-align:middle;">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="lbl">Live Session</div>
+          </div>
+          <div class="stat-cell">
+            <div class="val">🛡</div>
+            <div class="lbl">Protected</div>
+          </div>
+        </div>
+
+      </div><!-- /profile-card -->
+
+    </div><!-- /profile-container -->
+  </div>
+
+</body>
+</html>
