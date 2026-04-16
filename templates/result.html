@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Detection Results — FallGuard AI</title>
+  <title>Detection Results — YOLOsense</title>
   <meta name="description" content="View fall detection analysis results with annotated video output.">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
@@ -15,7 +15,7 @@
     <div class="navbar-inner">
       <a href="{{ url_for('landing') }}" class="navbar-brand">
         <div class="brand-icon">🛡️</div>
-        FallGuard AI
+        YOLOsense
       </a>
       <ul class="navbar-nav">
         <li><a href="{{ url_for('landing') }}">Home</a></li>
@@ -78,7 +78,7 @@
         <div class="video-panel">
           <div class="panel-header">
             <span class="dot-indicator dot-red"></span>
-            AI Detection Output
+            Detection Output
           </div>
           <video controls id="resultVideo">
             <source src="/results/{{ result_file }}" type="video/mp4">
@@ -119,7 +119,7 @@
   <!-- ─── FOOTER ─── -->
   <footer class="footer">
     <div class="container">
-      <p><span class="brand">FallGuard AI</span> &mdash; Video Fall Detection System</p>
+      <p><span class="brand">YOLOsense</span> &mdash; Real-Time Human Activity and Intelligent Fall Detection System Using YOLO</p>
     </div>
   </footer>
 
@@ -163,7 +163,7 @@
             <div class="alert-icon-lg">⚠️</div>
             <div>
               <h2>⚠ FALL DETECTED</h2>
-              <p>AI detected ${stats.fall_frames} fall frame(s) with up to ${(stats.max_confidence * 100).toFixed(1)}% confidence</p>
+              <p>YOLOsense detected ${stats.fall_frames} fall frame(s) with up to ${(stats.max_confidence * 100).toFixed(1)}% confidence</p>
             </div>
           </div>
         `;
@@ -197,7 +197,7 @@
             <div class="alert-icon-lg">✅</div>
             <div>
               <h2>No Falls Detected</h2>
-              <p>The AI analyzed all ${stats.total_frames} frames and found no fall events</p>
+              <p>YOLOsense analyzed all ${stats.total_frames} frames and found no fall events</p>
             </div>
           </div>
         `;
