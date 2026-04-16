@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — AI Fall Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="shield">🛡</div>
+      FallGuard AI
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-dashboard" onclick="showSection('dashboard')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" id="nav-live" onclick="showSection('live')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        Live Camera
+      </div>
+      <div class="nav-item" id="nav-upload" onclick="showSection('upload')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Upload Media
+      </div>
+      <div class="nav-item" id="nav-history" onclick="showSection('history')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Detection History
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/" class="nav-item" style="text-decoration:none;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════ MAIN ═══════ -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <h1 class="topbar-title" id="page-heading">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="system-chip">
+          <span class="pulse-dot"></span>
+          System Online
+        </div>
+        <div class="avatar">AI</div>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ══ GLOBAL RISK INDICATOR (always visible) ══ -->
+      <div class="risk-card" id="risk-card">
+        <div class="risk-left">
+          <h3>AI Safety Status</h3>
+          <div class="risk-level" id="risk-level">LOW</div>
+          <div class="risk-msg"  id="risk-msg">System Monitoring Active</div>
+        </div>
+        <div class="risk-right">
+          <small id="risk-time">Updated just now</small>
+        </div>
+      </div>
+
+      <!-- ════════════════════════════════
+           SECTION: DASHBOARD
+           ════════════════════════════════ -->
+      <section class="page-section active" id="sec-dashboard">
+
+        <!-- Stat Widgets -->
+        <div class="grid-4" style="margin-bottom:24px;">
+          <div class="card stat-widget">
+            <div class="stat-icon" style="background:rgba(20,184,166,.1);color:var(--teal);">🧠</div>
+            <div>
+              <div class="stat-value text-teal">ACTIVE</div>
+              <div class="stat-label">AI Model Status</div>
+            </div>
+          </div>
+          <div class="card stat-widget">
+            <div class="stat-icon" style="background:rgba(34,197,94,.1);color:var(--green);">📷</div>
+            <div>
+              <div class="stat-value text-green">READY</div>
+              <div class="stat-label">Camera Status</div>
+            </div>
+          </div>
+          <div class="card stat-widget">
+            <div class="stat-icon" style="background:rgba(239,68,68,.1);color:var(--red);">🚨</div>
+            <div>
+              <div class="stat-value" id="dash-alerts">0</div>
+              <div class="stat-label">Total Alerts</div>
+            </div>
+          </div>
+          <div class="card stat-widget">
+            <div class="stat-icon" style="background:rgba(245,158,11,.1);color:var(--amber);">⚡</div>
+            <div>
+              <div class="stat-value text-amber">25 FPS</div>
+              <div class="stat-label">Processing Speed</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats + History -->
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-bottom:16px;font-size:0.95rem;border-bottom:1px solid var(--border);padding-bottom:12px;">
+              Detection Statistics
+            </h3>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);">
+                <span class="text-muted">Frames Processed</span>
+                <strong id="dash-frames">0</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);">
+                <span class="text-muted">Persons Detected</span>
+                <strong id="dash-persons">0</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--border);">
+                <span class="text-muted">Fall Events</span>
+                <strong id="dash-falls" class="text-red">0</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span class="text-muted">Pre-Fall Warnings</span>
+                <strong id="dash-prefalls" class="text-amber">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+              <h3 style="font-size:0.95rem;">Recent Events</h3>
+              <a href="/export_report" target="_blank" class="btn btn-ghost" style="padding:6px 14px;font-size:0.8rem;">Export PDF</a>
+            </div>
+            <p class="text-muted" id="dash-empty-msg" style="font-size:0.88rem;">No recent detections found.</p>
+            <table class="table hidden" id="dash-recent-table">
+              <thead><tr><th>Time</th><th>Event</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ════════════════════════════════
+           SECTION: LIVE CAMERA
+           ════════════════════════════════ -->
+      <section class="page-section" id="sec-live">
+
+        <div class="video-box" id="video-box">
+          <!-- Placeholder -->
+          <div class="cam-placeholder" id="cam-placeholder">
+            <div class="icon">📷</div>
+            <p>Camera is currently inactive</p>
+            <button class="btn btn-primary" onclick="startCamera()">Start Camera</button>
+          </div>
+          <!-- Live Feed -->
+          <img id="live-feed" class="video-feed hidden" alt="Live Camera Feed">
+        </div>
+
+        <!-- Status Panel -->
+        <div class="status-panel">
+          <div class="status-text" id="live-status">
+            <span class="pulse-dot"></span>
+            STATUS: Monitoring
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <button id="btn-stop-alarm" class="btn btn-danger hidden" onclick="stopAlarm()">
+              🔕 STOP ALARM
+            </button>
+            <button class="btn btn-ghost" onclick="stopCamera()">Stop Camera</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ════════════════════════════════
+           SECTION: UPLOAD MEDIA
+           ════════════════════════════════ -->
+      <section class="page-section" id="sec-upload">
+        <div class="card">
+          <h3 style="margin-bottom:20px;font-size:0.95rem;">Upload Video or Image</h3>
+
+          <!-- Drop Zone -->
+          <div class="upload-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <div class="upload-icon">☁️</div>
+            <h3>Drag &amp; Drop or Click to Upload</h3>
+            <p>Supports: .mp4, .avi, .mov, .mkv, .jpg, .png, .gif</p>
+            <input type="file" id="file-input" class="hidden" accept=".mp4,.avi,.mov,.mkv,.jpg,.jpeg,.png,.gif" onchange="handleFile(event)">
+          </div>
+
+          <!-- Demo Buttons -->
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <p class="text-muted" style="font-size:0.85rem;margin-bottom:10px;">Quick Demo Datasets</p>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-ghost" onclick="runDemo('1')" id="btn-demo-1">Demo 1</button>
+              <button class="btn btn-ghost" onclick="runDemo('2')" id="btn-demo-2">Demo 2</button>
+              <button class="btn btn-ghost" onclick="runDemo('3')" id="btn-demo-3">Demo 3</button>
+            </div>
+          </div>
+
+          <!-- Preview (before submit) -->
+          <div id="preview-section" class="hidden" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--border);">
+            <div class="preview-box" id="preview-box"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+              <span class="text-muted" id="preview-filename" style="font-size:0.88rem;">file.mp4</span>
+              <div style="display:flex;gap:10px;">
+                <button class="btn btn-ghost" onclick="clearUpload()">Cancel</button>
+                <button class="btn btn-primary" id="btn-process" onclick="processUpload()">⚡ Process Media</button>
+              </div>
+            </div>
+            <div id="upload-error" class="error-banner hidden"></div>
+          </div>
+
+          <!-- Results -->
+          <div id="result-section" class="hidden" style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+            <h3 style="font-size:0.95rem;margin-bottom:16px;">Detection Results</h3>
+            <div class="preview-box">
+              <video id="result-video" class="preview-media hidden" controls></video>
+              <img   id="result-img"   class="preview-media hidden" alt="Result">
+            </div>
+
+            <!-- Result Status -->
+            <div class="status-panel" id="result-status-panel" style="margin-top:16px;">
+              <div class="status-text" id="result-status-text">
+                ✅ Analysis Complete
+              </div>
+              <div class="text-muted" id="result-stats-text" style="font-size:0.85rem;">
+                Frames: 0 | Falls: 0 | Pre-Falls: 0
+              </div>
+            </div>
+
+            <!-- Timeline -->
+            <div id="timeline-section" class="hidden" style="margin-top:20px;">
+              <h4 style="font-size:0.9rem;color:var(--teal);margin-bottom:10px;">Event Timeline</h4>
+              <div class="timeline-list" id="timeline-list"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ════════════════════════════════
+           SECTION: DETECTION HISTORY
+           ════════════════════════════════ -->
+      <section class="page-section" id="sec-history">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h3 style="font-size:0.95rem;">Detection Events Log</h3>
+            <div style="display:flex;gap:10px;">
+              <a href="/export_report" target="_blank" class="btn btn-primary" style="padding:8px 16px;font-size:0.85rem;">Export PDF</a>
+              <button class="btn btn-ghost" onclick="clearHistory()" style="padding:8px 16px;font-size:0.85rem;">Clear</button>
+            </div>
+          </div>
+          <div id="history-empty" class="text-muted" style="text-align:center;padding:48px;font-size:0.9rem;">No events recorded yet.</div>
+          <table class="table hidden" id="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Type</th>
+                <th>Confidence</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div><!-- /content-area -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- Audio Alarm -->
+<audio id="alarm-audio" preload="auto">
+  <source src="{{ url_for('static', filename='alarm.wav') }}" type="audio/wav">
+</audio>
+
+<script>
+/* ═══════════════════════════════════════════
+   FallGuard AI — Dashboard Application JS
+   ═══════════════════════════════════════════ */
+
+// ── State ──
+let currentFile    = null;
+let alarmPlaying   = false;
+let alarmTimeout   = null;
+let lastAlarmTime  = 0;
+let pollInterval   = null;
+
+const audio = document.getElementById('alarm-audio');
+
+// ── Section Display ──
+function showSection(name) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('sec-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+
+  const titles = { dashboard:'Dashboard', live:'Live Camera', upload:'Upload Media', history:'Detection History' };
+  document.getElementById('page-heading').textContent = titles[name] || name;
+
+  if (name !== 'live') stopCamera();
+  if (name === 'history') renderHistory();
+  if (name === 'dashboard') refreshDashboard();
+}
+
+// ════════════════════════════════
+// RISK LEVEL INDICATOR
+// ════════════════════════════════
+function setRisk(level) {
+  const card  = document.getElementById('risk-card');
+  const lEl   = document.getElementById('risk-level');
+  const mEl   = document.getElementById('risk-msg');
+  const tEl   = document.getElementById('risk-time');
+
+  const cfg = {
+    low:    { text:'LOW',    color:'var(--green)', border:'var(--green)', msg:'System Monitoring Active' },
+    medium: { text:'MEDIUM', color:'var(--amber)', border:'var(--amber)', msg:'Pre-Fall Warning Detected' },
+    high:   { text:'HIGH',   color:'var(--red)',   border:'var(--red)',   msg:'⚠ FALL DETECTED' }
+  };
+  const c = cfg[level] || cfg.low;
+
+  lEl.textContent           = c.text;
+  lEl.style.color           = c.color;
+  mEl.textContent           = c.msg;
+  card.style.borderLeftColor = c.border;
+  card.style.boxShadow      = level === 'high'
+    ? '0 0 24px rgba(239,68,68,0.2)'
+    : (level === 'medium' ? '0 0 20px rgba(245,158,11,0.15)' : 'none');
+  tEl.textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+// ════════════════════════════════
+// ALARM
+// ════════════════════════════════
+function playAlarm() {
+  if (Date.now() - lastAlarmTime < 10000 && alarmPlaying) return;
+  alarmPlaying  = true;
+  lastAlarmTime = Date.now();
+  audio.loop    = true;
+  audio.play().catch(() => {});
+  document.getElementById('btn-stop-alarm').classList.remove('hidden');
+
+  if (alarmTimeout) clearTimeout(alarmTimeout);
+  alarmTimeout = setTimeout(stopAlarm, 10000);
+}
+
+function stopAlarm() {
+  audio.pause();
+  audio.currentTime = 0;
+  alarmPlaying = false;
+  if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
+  document.getElementById('btn-stop-alarm').classList.add('hidden');
+}
+
+// ════════════════════════════════
+// LIVE CAMERA
+// ════════════════════════════════
+function startCamera() {
+  const feed = document.getElementById('live-feed');
+  const ph   = document.getElementById('cam-placeholder');
+
+  feed.src = '/video_feed';
+  feed.classList.remove('hidden');
+  ph.classList.add('hidden');
+
+  const statusEl = document.getElementById('live-status');
+  statusEl.className = 'status-text';
+  statusEl.innerHTML = '<span class="pulse-dot"></span> STATUS: Monitoring';
+
+  // Poll for alarm state
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    try {
+      const r    = await fetch('/api/status');
+      const data = await r.json();
+      if (data.alarm) {
+        statusEl.className   = 'status-text danger';
+        statusEl.innerHTML   = '🚨 FALL DETECTED';
+        setRisk('high');
+        playAlarm();
+        setTimeout(() => {
+          if (!alarmPlaying) {
+            statusEl.className = 'status-text';
+            statusEl.innerHTML = '<span class="pulse-dot"></span> STATUS: Monitoring';
+            setRisk('low');
+          }
+        }, 11000);
+      }
+    } catch (e) {}
+  }, 1000);
+}
+
+function stopCamera() {
+  const feed = document.getElementById('live-feed');
+  const ph   = document.getElementById('cam-placeholder');
+  feed.src = '';
+  feed.classList.add('hidden');
+  ph.classList.remove('hidden');
+  if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+  stopAlarm();
+}
+
+// ════════════════════════════════
+// UPLOAD MEDIA
+// ════════════════════════════════
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  currentFile = file;
+  document.getElementById('preview-filename').textContent = file.name;
+  document.getElementById('upload-error').classList.add('hidden');
+  document.getElementById('result-section').classList.add('hidden');
+
+  const box = document.getElementById('preview-box');
+  box.innerHTML = '';
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith('video/')) {
+    box.innerHTML = `<video class="preview-media" src="${url}" controls></video>`;
+  } else {
+    box.innerHTML = `<img class="preview-media" src="${url}" alt="preview">`;
+  }
+  document.getElementById('preview-section').classList.remove('hidden');
+  document.getElementById('drop-zone').classList.add('hidden');
+}
+
+function clearUpload() {
+  currentFile = null;
+  document.getElementById('file-input').value = '';
+  document.getElementById('preview-section').classList.add('hidden');
+  document.getElementById('drop-zone').classList.remove('hidden');
+  document.getElementById('result-section').classList.add('hidden');
+}
+
+async function processUpload() {
+  if (!currentFile) return;
+  const btn = document.getElementById('btn-process');
+  btn.textContent = 'Processing…';
+  btn.disabled = true;
+
+  const form = new FormData();
+  form.append('file', currentFile);
+
+  try {
+    const r    = await fetch('/process', { method:'POST', body:form });
+    const data = await r.json();
+    if (!r.ok || !data.success) throw new Error(data.error || 'Processing failed');
+    showResults(data.result_file, data.stats, currentFile.name);
+  } catch (err) {
+    const errEl = document.getElementById('upload-error');
+    errEl.textContent = err.message;
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.textContent = '⚡ Process Media';
+    btn.disabled = false;
+  }
+}
+
+async function runDemo(id) {
+  const btn = document.getElementById('btn-demo-' + id);
+  btn.textContent = 'Running…';
+  btn.disabled = true;
+  document.getElementById('result-section').classList.add('hidden');
+  try {
+    const r    = await fetch('/process_demo/' + id);
+    const data = await r.json();
+    if (!r.ok || !data.success) throw new Error(data.error || 'Server error');
+    showResults(data.result_file, data.stats, 'Demo ' + id);
+  } catch (err) {
+    alert('Demo error: ' + err.message);
+  } finally {
+    btn.textContent = 'Demo ' + id;
+    btn.disabled = false;
+  }
+}
+
+function showResults(resultFile, stats, origName) {
+  document.getElementById('result-section').classList.remove('hidden');
+
+  const vEl = document.getElementById('result-video');
+  const iEl = document.getElementById('result-img');
+
+  if (resultFile.endsWith('.mp4') || resultFile.endsWith('.avi')) {
+    iEl.classList.add('hidden');
+    vEl.src = '/results/' + resultFile;
+    vEl.classList.remove('hidden');
+    vEl.play().catch(() => {});
+  } else {
+    vEl.classList.add('hidden');
+    iEl.src = '/results/' + resultFile;
+    iEl.classList.remove('hidden');
+  }
+
+  const statusEl = document.getElementById('result-status-text');
+  const panel    = document.getElementById('result-status-panel');
+  const statsEl  = document.getElementById('result-stats-text');
+
+  statsEl.textContent = `Frames: ${stats.total_frames} | Falls: ${stats.fall_frames} | Pre-Falls: ${stats.pre_fall_frames} | Conf: ${(stats.max_confidence*100).toFixed(1)}%`;
+
+  let eventType = 'Normal';
+  if (stats.fall_detected) {
+    statusEl.className   = 'status-text danger';
+    statusEl.textContent = '🚨 FALL DETECTED';
+    panel.style.borderColor = 'var(--red)';
+    setRisk('high');
+    playAlarm();
+    eventType = 'Fall Alert';
+  } else if (stats.pre_fall_detected) {
+    statusEl.className   = 'status-text warning';
+    statusEl.textContent = '⚠ PRE-FALL WARNING';
+    panel.style.borderColor = 'var(--amber)';
+    setRisk('medium');
+    eventType = 'Pre-Fall Risk';
+  } else {
+    statusEl.className   = 'status-text';
+    statusEl.textContent = '✅ Analysis Complete — No Falls Detected';
+    panel.style.borderColor = 'var(--border)';
+    setRisk('low');
+  }
+
+  // Timeline
+  if (stats.timeline && stats.timeline.length > 0) {
+    document.getElementById('timeline-section').classList.remove('hidden');
+    document.getElementById('timeline-list').innerHTML = stats.timeline.map(t => {
+      const cls = t.event === 'FALL DETECTED' ? 't-fall' : 't-warn';
+      return `<div class="timeline-entry">
+        <span class="t-time">${t.time}</span> &nbsp;
+        <span class="${cls}">${t.event}</span> &nbsp;
+        <span class="t-time">(Frame: ${t.frame}, Conf: ${t.confidence}%)</span>
+      </div>`;
+    }).join('');
+  } else {
+    document.getElementById('timeline-section').classList.add('hidden');
+  }
+
+  // Save to local history
+  saveHistory({ date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString(), type: eventType, conf: (stats.max_confidence*100).toFixed(1), file: origName, result: resultFile });
+
+  // Update dashboard counters
+  const s = {
+    alerts:  parseInt(localStorage.getItem('fg_alerts')  || '0') + (stats.fall_detected || stats.pre_fall_detected ? 1 : 0),
+    frames:  parseInt(localStorage.getItem('fg_frames')  || '0') + stats.total_frames,
+    persons: parseInt(localStorage.getItem('fg_persons') || '0') + stats.persons_detected,
+    falls:   parseInt(localStorage.getItem('fg_falls')   || '0') + stats.fall_frames,
+    prefalls:parseInt(localStorage.getItem('fg_prefalls')|| '0') + stats.pre_fall_frames,
+  };
+  Object.entries(s).forEach(([k,v]) => localStorage.setItem('fg_' + k, v));
+}
+
+// ════════════════════════════════
+// HISTORY
+// ════════════════════════════════
+function saveHistory(record) {
+  const h = JSON.parse(localStorage.getItem('fg_history') || '[]');
+  h.unshift(record);
+  localStorage.setItem('fg_history', JSON.stringify(h.slice(0, 100)));
+}
+
+function clearHistory() {
+  if (!confirm('Clear all detection history?')) return;
+  ['fg_history','fg_alerts','fg_frames','fg_persons','fg_falls','fg_prefalls'].forEach(k => localStorage.removeItem(k));
+  renderHistory();
+  refreshDashboard();
+}
+
+function renderHistory() {
+  const h     = JSON.parse(localStorage.getItem('fg_history') || '[]');
+  const tbody = document.getElementById('history-tbody');
+  const table = document.getElementById('history-table');
+  const empty = document.getElementById('history-empty');
+
+  if (h.length === 0) {
+    empty.classList.remove('hidden');
+    table.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  table.classList.remove('hidden');
+
+  tbody.innerHTML = h.map(r => {
+    let badge = '';
+    if (r.type === 'Fall Alert')     badge = '<span class="badge badge-red">Fall</span>';
+    else if (r.type === 'Pre-Fall Risk') badge = '<span class="badge badge-amber">Pre-Fall</span>';
+    else                             badge = '<span class="badge badge-green">Normal</span>';
+    return `<tr>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td>${badge}</td>
+      <td>${r.conf}%</td>
+      <td><a href="/results/${r.result}" target="_blank">View</a></td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════
+// DASHBOARD WIDGETS
+// ════════════════════════════════
+function refreshDashboard() {
+  const get = k => localStorage.getItem('fg_' + k) || '0';
+  document.getElementById('dash-alerts').textContent  = get('alerts');
+  document.getElementById('dash-frames').textContent  = get('frames');
+  document.getElementById('dash-persons').textContent = get('persons');
+  document.getElementById('dash-falls').textContent   = get('falls');
+  document.getElementById('dash-prefalls').textContent= get('prefalls');
+
+  const h     = JSON.parse(localStorage.getItem('fg_history') || '[]').slice(0, 4);
+  const table = document.getElementById('dash-recent-table');
+  const empty = document.getElementById('dash-empty-msg');
+
+  if (h.length > 0) {
+    empty.classList.add('hidden');
+    table.classList.remove('hidden');
+    table.querySelector('tbody').innerHTML = h.map(r =>
+      `<tr><td style="color:var(--text-muted);font-size:0.82rem;">${r.time}</td><td style="font-size:0.82rem;">${r.type}</td></tr>`
+    ).join('');
+  } else {
+    empty.classList.remove('hidden');
+    table.classList.add('hidden');
+  }
+}
+
+// ════════════════════════════════
+// DRAG & DROP
+// ════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  refreshDashboard();
+  const dz = document.getElementById('drop-zone');
+  if (dz) {
+    dz.addEventListener('dragenter', e => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', e => { e.preventDefault(); dz.classList.remove('dragover'); });
+    dz.addEventListener('dragover',  e => { e.preventDefault(); });
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        handleFile({ target: { files: e.dataTransfer.files }});
+      }
+    });
+  }
+});
+</script>
+
+{% if auto_test %}
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  showSection('upload');
+  showResults("{{ result_file }}", {{ stats | tojson | safe }}, "test_video.mp4");
+});
+</script>
+{% endif %}
+
+</body>
+</html>

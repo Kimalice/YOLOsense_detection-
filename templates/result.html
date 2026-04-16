@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detection Results — FallGuard AI</title>
+  <meta name="description" content="View fall detection analysis results with annotated video output.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('landing') }}" class="navbar-brand">
+        <div class="brand-icon">🛡️</div>
+        FallGuard AI
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="{{ url_for('landing') }}">Home</a></li>
+        <li><a href="{{ url_for('upload_page') }}">Upload Video</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ─── RESULT CONTENT ─── -->
+  <div class="result-wrapper">
+    <div class="container" style="max-width: 960px;">
+
+      <!-- Header -->
+      <div class="result-header">
+        <h1>Detection Results</h1>
+        <p class="text-grey">Analysis complete — review the findings below</p>
+      </div>
+
+      <!-- Alert Banner (injected by JS) -->
+      <div id="alertBanner"></div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid" id="statsGrid">
+        <div class="card stat-card">
+          <div class="stat-value" id="statFrames">—</div>
+          <div class="stat-label">Total Frames</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statFallFrames">—</div>
+          <div class="stat-label">Fall Frames</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statPersons">—</div>
+          <div class="stat-label">Persons Detected</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statConfidence">—</div>
+          <div class="stat-label">Max Confidence</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statResolution">—</div>
+          <div class="stat-label">Resolution</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statFPS">—</div>
+          <div class="stat-label">FPS</div>
+        </div>
+      </div>
+
+      <!-- Timestamps -->
+      <div id="timestampsSection" style="display: none;">
+        <div class="card timestamps-card" style="margin-bottom: 32px;">
+          <h3>🕐 Fall Timestamps</h3>
+          <ul class="timestamp-list" id="timestampList"></ul>
+        </div>
+      </div>
+
+      <!-- Video Panel — AI Output -->
+      <div class="result-grid">
+        <div class="video-panel">
+          <div class="panel-header">
+            <span class="dot-indicator dot-red"></span>
+            AI Detection Output
+          </div>
+          <video controls id="resultVideo">
+            <source src="/results/{{ result_file }}" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+
+      <!-- Original Video (if available) -->
+      <div id="originalVideoSection" style="display: none; margin-top: 32px;">
+        <div class="video-panel">
+          <div class="panel-header">
+            <span class="dot-indicator dot-green"></span>
+            Original Video
+          </div>
+          <video controls id="originalVideo">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="result-actions">
+        <a href="{{ url_for('upload_page') }}" class="btn btn-primary" id="btn-upload-another">
+          📤 Upload Another Video
+        </a>
+        <a href="/results/{{ result_file }}" download class="btn btn-outline" id="btn-download-result">
+          💾 Download Result
+        </a>
+        <a href="{{ url_for('landing') }}" class="btn btn-ghost" id="btn-back-home">
+          🏠 Back to Home
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="footer">
+    <div class="container">
+      <p><span class="brand">FallGuard AI</span> &mdash; Video Fall Detection System</p>
+    </div>
+  </footer>
+
+  <!-- ─── ALARM AUDIO ─── -->
+  <audio id="alarmAudio" preload="auto">
+    <source src="{{ url_for('static', filename='alarm.wav') }}" type="audio/wav">
+  </audio>
+
+  <script>
+    const stats        = JSON.parse(sessionStorage.getItem('fallguard_stats') || 'null');
+    const originalFile = sessionStorage.getItem('fallguard_original');
+
+    const alertBanner       = document.getElementById('alertBanner');
+    const timestampsSection = document.getElementById('timestampsSection');
+    const timestampList     = document.getElementById('timestampList');
+    const originalSection   = document.getElementById('originalVideoSection');
+    const originalVideo     = document.getElementById('originalVideo');
+    const alarmAudio        = document.getElementById('alarmAudio');
+
+    // ── Format seconds to MM:SS ──
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
+
+    // ── Populate stats ──
+    if (stats) {
+      document.getElementById('statFrames').textContent      = stats.total_frames || '—';
+      document.getElementById('statFallFrames').textContent   = stats.fall_frames || '0';
+      document.getElementById('statPersons').textContent      = stats.persons_detected || '0';
+      document.getElementById('statConfidence').textContent   = stats.max_confidence
+        ? (stats.max_confidence * 100).toFixed(1) + '%' : '—';
+      document.getElementById('statResolution').textContent   = stats.resolution || '—';
+      document.getElementById('statFPS').textContent          = stats.fps || '—';
+
+      // ── Fall detected ──
+      if (stats.fall_detected) {
+        alertBanner.innerHTML = `
+          <div class="fall-alert-banner">
+            <div class="alert-icon-lg">⚠️</div>
+            <div>
+              <h2>⚠ FALL DETECTED</h2>
+              <p>AI detected ${stats.fall_frames} fall frame(s) with up to ${(stats.max_confidence * 100).toFixed(1)}% confidence</p>
+            </div>
+          </div>
+        `;
+
+        // Play alarm
+        try {
+          alarmAudio.volume = 0.6;
+          alarmAudio.play().catch(() => {
+            // Autoplay blocked — play on first click
+            document.addEventListener('click', () => {
+              alarmAudio.play().catch(() => {});
+            }, { once: true });
+          });
+        } catch (e) {}
+
+        // Show timestamps
+        if (stats.fall_timestamps && stats.fall_timestamps.length > 0) {
+          timestampsSection.style.display = 'block';
+          timestampList.innerHTML = '';
+          stats.fall_timestamps.forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = fmtTime(t);
+            timestampList.appendChild(li);
+          });
+        }
+
+      } else {
+        // No fall
+        alertBanner.innerHTML = `
+          <div class="no-fall-banner">
+            <div class="alert-icon-lg">✅</div>
+            <div>
+              <h2>No Falls Detected</h2>
+              <p>The AI analyzed all ${stats.total_frames} frames and found no fall events</p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ── Show original video ──
+    if (originalFile) {
+      originalSection.style.display = 'block';
+      const source = document.createElement('source');
+      source.src = `/uploads/${originalFile}`;
+      source.type = 'video/mp4';
+      originalVideo.appendChild(source);
+      originalVideo.load();
+    }
+
+    // Cleanup sessionStorage
+    // (keep it available for page refresh, clear on next upload)
+  </script>
+</body>
+</html>

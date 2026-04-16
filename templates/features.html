@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features — AI Fall Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="shield">🛡</div> FallGuard AI
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/features">Features</a>
+      <a href="/team">Team</a>
+    </div>
+    <div class="nav-auth">
+      <a href="/login"    class="btn btn-ghost">Login</a>
+      <a href="/register" class="btn btn-primary">Sign Up</a>
+    </div>
+  </nav>
+
+  <div class="section-page">
+    <p class="section-sub" style="color:var(--teal);font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:.08em;">System Capabilities</p>
+    <h2 class="section-title">Everything You Need for<br><span class="gradient-text">AI Safety Monitoring</span></h2>
+    <p class="section-sub" style="margin-top:-30px;">A complete fall detection pipeline built for reliability and real-world deployment.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔴</div>
+        <h3>Live Camera Monitoring</h3>
+        <p>Real-time webcam inference via MJPEG streaming. YOLO processes each frame for instant detection with near-zero latency.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>AI Fall Detection</h3>
+        <p>Posture-based detection using bounding box aspect ratio. Width &gt; Height × 0.7 signals a person is horizontal — a fall.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⏱️</div>
+        <h3>Temporal Confirmation</h3>
+        <p>Requires 5+ consecutive horizontal frames before triggering — drastically reducing false positives from bending or sitting.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚠️</div>
+        <h3>Pre-Fall Risk Warning</h3>
+        <p>Detects when a person moves dangerously close to frame edges — flagging risk before the actual fall occurs.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚨</div>
+        <h3>Alarm Alerts</h3>
+        <p>Audible alarm triggers on confirmed fall. Auto-stops after 10 seconds. Manual STOP ALARM button available.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📼</div>
+        <h3>Video Upload Analysis</h3>
+        <p>Upload MP4, AVI, MOV or image files for offline analysis. Generates annotated output video with detection timeline.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Risk Level Indicator</h3>
+        <p>Visual Risk Level card updates from LOW → MEDIUM → HIGH based on current detection state in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🕒</div>
+        <h3>Detection History</h3>
+        <p>All fall and pre-fall events are logged with timestamps and confidence scores. Export as a PDF safety report.</p>
+      </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div style="margin-top:72px;text-align:center;">
+      <h3 style="font-size:1.4rem;font-weight:700;margin-bottom:8px;">Technology Stack</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:0;">Core libraries and frameworks powering the system</p>
+      <div class="tech-grid">
+        <span class="tech-chip">Python</span>
+        <span class="tech-chip">Flask</span>
+        <span class="tech-chip">YOLOv8 / v10</span>
+        <span class="tech-chip">OpenCV</span>
+        <span class="tech-chip">Ultralytics</span>
+        <span class="tech-chip">FFmpeg</span>
+        <span class="tech-chip">HTML / CSS / JS</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer" style="margin-top:80px;">
+    <h3>AI Fall Detection Monitoring System</h3>
+    <p>Developed as a Final Year Project</p>
+    <p style="margin-top:16px;">Created By <strong>[NAME WILL BE ADDED LATER]</strong></p>
+    <p style="margin-top:16px;font-size:0.8rem;">&copy; 2026 All Rights Reserved</p>
+  </footer>
+
+</body>
+</html>

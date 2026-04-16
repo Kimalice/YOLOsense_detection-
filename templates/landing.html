@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FallGuard AI — Video Fall Detection System</title>
+  <meta name="description" content="AI-powered video fall detection system. Upload recorded videos and detect falls using posture analysis and bounding-box detection.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('landing') }}" class="navbar-brand">
+        <div class="brand-icon">🛡️</div>
+        FallGuard AI
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pipeline">How It Works</a></li>
+        <li><a href="{{ url_for('upload_page') }}" class="active">Upload Video</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="section-hero" id="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          AI-Powered Detection
+        </div>
+
+        <h1 class="hero-title">
+          <span class="gradient-text">FallGuard AI</span><br>
+          Video Fall Detection System
+        </h1>
+
+        <p class="hero-subtitle">
+          Upload recorded videos and let our AI analyze every frame. 
+          Detect human falls using posture analysis and bounding-box 
+          geometry — no special training data needed.
+        </p>
+
+        <div class="hero-actions">
+          <a href="{{ url_for('upload_page') }}" class="btn btn-primary btn-lg" id="btn-upload-hero">
+            🎥 Upload Video
+          </a>
+          <a href="#features" class="btn btn-outline btn-lg" id="btn-learn-more">
+            Learn More
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FEATURES ─── -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="text-center" style="margin-bottom: 48px;">
+        <h2 style="font-size: 2rem; margin-bottom: 12px;">Intelligent Fall Detection</h2>
+        <p class="text-grey" style="max-width: 520px; margin: 0 auto;">
+          Powered by YOLO object detection and posture geometry analysis
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="card feature-card" id="feature-detection">
+          <div class="feature-icon">🎯</div>
+          <h3>Posture Detection</h3>
+          <p>Analyzes bounding-box aspect ratio to determine if a person is standing or lying — identifying falls without special model training.</p>
+        </div>
+
+        <div class="card feature-card" id="feature-annotation">
+          <div class="feature-icon">📦</div>
+          <h3>Bounding Box Annotation</h3>
+          <p>Every detected person gets annotated with color-coded boxes. Red for fall events, green for normal posture.</p>
+        </div>
+
+        <div class="card feature-card" id="feature-alert">
+          <div class="feature-icon">🚨</div>
+          <h3>Instant Alerts</h3>
+          <p>Visual and audio alarms trigger immediately when a fall event is detected in the video analysis results.</p>
+        </div>
+
+        <div class="card feature-card" id="feature-output">
+          <div class="feature-icon">🎬</div>
+          <h3>Annotated Output</h3>
+          <p>Get a fully processed video with bounding boxes, labels, confidence scores, and frame-by-frame annotations.</p>
+        </div>
+
+        <div class="card feature-card" id="feature-timestamp">
+          <div class="feature-icon">⏱️</div>
+          <h3>Timestamp Tracking</h3>
+          <p>Every fall event is logged with its exact timestamp, making it easy to review critical moments.</p>
+        </div>
+
+        <div class="card feature-card" id="feature-stats">
+          <div class="feature-icon">📊</div>
+          <h3>Analytics Dashboard</h3>
+          <p>View detection statistics including total frames analyzed, persons detected, confidence scores, and fall frame count.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PIPELINE ─── -->
+  <section class="section" id="pipeline" style="background: var(--grey-50);">
+    <div class="container">
+      <div class="text-center" style="margin-bottom: 12px;">
+        <h2 style="font-size: 2rem; margin-bottom: 12px;">How It Works</h2>
+        <p class="text-grey" style="max-width: 480px; margin: 0 auto;">
+          A simple 6-step pipeline from upload to detection
+        </p>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-num">1</div>
+          <div class="step-icon">📤</div>
+          <h4>Upload Video</h4>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">2</div>
+          <div class="step-icon">🔍</div>
+          <h4>Frame Analysis</h4>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">3</div>
+          <div class="step-icon">🧠</div>
+          <h4>YOLO Detection</h4>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">4</div>
+          <div class="step-icon">📐</div>
+          <h4>Posture Check</h4>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">5</div>
+          <div class="step-icon">🚨</div>
+          <h4>Alert Trigger</h4>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">6</div>
+          <div class="step-icon">🎬</div>
+          <h4>Output Video</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ─── -->
+  <section class="section">
+    <div class="container text-center">
+      <div class="card card-maroon" style="padding: 56px 40px;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 12px; color: white;">Ready to Detect Falls?</h2>
+        <p style="opacity: 0.85; margin-bottom: 32px; max-width: 420px; margin-left: auto; margin-right: auto;">
+          Upload any recorded video and let FallGuard AI analyze it in seconds.
+        </p>
+        <a href="{{ url_for('upload_page') }}" class="btn btn-lg" style="background: white; color: var(--maroon); font-weight: 700;" id="btn-cta-upload">
+          🎥 Start Analysis
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="footer">
+    <div class="container">
+      <p><span class="brand">FallGuard AI</span> &mdash; Video Fall Detection System &bull; Built with YOLO + OpenCV + Flask</p>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // Smooth scroll for hash links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(anchor.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>

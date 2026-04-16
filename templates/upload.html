@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Video — FallGuard AI</title>
+  <meta name="description" content="Upload a recorded video for AI fall detection analysis.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- ─── NAVBAR ─── -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('landing') }}" class="navbar-brand">
+        <div class="brand-icon">🛡️</div>
+        FallGuard AI
+      </a>
+      <ul class="navbar-nav">
+        <li><a href="{{ url_for('landing') }}">Home</a></li>
+        <li><a href="{{ url_for('upload_page') }}" class="active">Upload Video</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ─── UPLOAD AREA ─── -->
+  <div class="upload-wrapper">
+    <div class="container" style="display: flex; justify-content: center;">
+      <div class="card card-elevated upload-card">
+
+        <div class="text-center">
+          <h2>Upload Video</h2>
+          <p class="subtitle">Select or drag a recorded video for fall detection analysis</p>
+        </div>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+          <!-- Dropzone -->
+          <div class="dropzone" id="dropzone">
+            <div class="drop-icon">📁</div>
+            <h3>Drag & drop your video here</h3>
+            <p>or <span class="browse-link" id="browseLink">browse files</span></p>
+            <div class="format-tags">
+              <span class="format-tag">MP4</span>
+              <span class="format-tag">AVI</span>
+              <span class="format-tag">MOV</span>
+              <span class="format-tag">MKV</span>
+            </div>
+            <input type="file" class="file-input" id="fileInput" name="file"
+                   accept=".mp4,.avi,.mov,.mkv,video/mp4,video/avi,video/quicktime,video/x-matroska">
+          </div>
+
+          <!-- File Info -->
+          <div class="file-info" id="fileInfo">
+            <span class="file-icon">🎞️</span>
+            <div class="file-details">
+              <div class="file-name" id="fileName">—</div>
+              <div class="file-size" id="fileSize">—</div>
+            </div>
+            <button type="button" class="file-remove" id="fileRemove" title="Remove file">✕</button>
+          </div>
+
+          <!-- Error -->
+          <div id="uploadError" style="display:none; margin-top: 16px;">
+            <div class="alert alert-danger">
+              <span class="alert-icon">⚠️</span>
+              <span id="errorText">Something went wrong.</span>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div class="upload-actions">
+            <button type="submit" class="btn btn-primary btn-lg" id="analyzeBtn" disabled>
+              🧠 Analyze Video
+            </button>
+          </div>
+        </form>
+
+        <p class="text-center text-sm text-grey" style="margin-top: 20px;">
+          Max file size: 200 MB &bull; Supported: MP4, AVI, MOV, MKV
+        </p>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PROCESSING OVERLAY ─── -->
+  <div class="processing-overlay" id="processingOverlay">
+    <div class="processing-spinner"></div>
+    <h2>Analyzing video with AI<span class="processing-dots"></span></h2>
+    <p>Detecting persons and evaluating posture frame by frame</p>
+    <p class="text-sm text-grey" style="margin-top: 8px;">This may take a minute for longer videos</p>
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="footer">
+    <div class="container">
+      <p><span class="brand">FallGuard AI</span> &mdash; Video Fall Detection System</p>
+    </div>
+  </footer>
+
+  <script>
+    const dropzone       = document.getElementById('dropzone');
+    const fileInput      = document.getElementById('fileInput');
+    const browseLink     = document.getElementById('browseLink');
+    const fileInfo       = document.getElementById('fileInfo');
+    const fileName       = document.getElementById('fileName');
+    const fileSize       = document.getElementById('fileSize');
+    const fileRemove     = document.getElementById('fileRemove');
+    const analyzeBtn     = document.getElementById('analyzeBtn');
+    const uploadForm     = document.getElementById('uploadForm');
+    const overlay        = document.getElementById('processingOverlay');
+    const uploadError    = document.getElementById('uploadError');
+    const errorText      = document.getElementById('errorText');
+
+    let selectedFile = null;
+
+    // ── Format file size ──
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(1) + ' MB';
+    }
+
+    // ── Select file ──
+    function selectFile(file) {
+      const allowed = ['mp4', 'avi', 'mov', 'mkv'];
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (!allowed.includes(ext)) {
+        showError('Unsupported format. Please use MP4, AVI, MOV, or MKV.');
+        return;
+      }
+      if (file.size > 200 * 1024 * 1024) {
+        showError('File too large. Maximum size is 200 MB.');
+        return;
+      }
+      hideError();
+      selectedFile = file;
+      fileName.textContent = file.name;
+      fileSize.textContent = formatSize(file.size);
+      fileInfo.classList.add('visible');
+      analyzeBtn.disabled = false;
+    }
+
+    // ── Clear file ──
+    function clearFile() {
+      selectedFile = null;
+      fileInput.value = '';
+      fileInfo.classList.remove('visible');
+      analyzeBtn.disabled = true;
+      hideError();
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      uploadError.style.display = 'block';
+    }
+
+    function hideError() {
+      uploadError.style.display = 'none';
+    }
+
+    // ── Events ──
+    browseLink.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) selectFile(fileInput.files[0]);
+    });
+
+    fileRemove.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearFile();
+    });
+
+    // ── Drag & drop ──
+    ['dragenter', 'dragover'].forEach(ev => {
+      dropzone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropzone.classList.add('drag-over');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(ev => {
+      dropzone.addEventListener(ev, e => {
+        e.preventDefault();
+        dropzone.classList.remove('drag-over');
+      });
+    });
+
+    dropzone.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length > 0) selectFile(e.dataTransfer.files[0]);
+    });
+
+    // ── Submit ──
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedFile) return;
+
+      hideError();
+      overlay.classList.add('active');
+      analyzeBtn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+
+      try {
+        const resp = await fetch('/process', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok || !data.success) {
+          throw new Error(data.error || 'Processing failed.');
+        }
+
+        // Store stats in sessionStorage for the result page
+        sessionStorage.setItem('fallguard_stats', JSON.stringify(data.stats));
+        sessionStorage.setItem('fallguard_original', data.original_file);
+
+        // Navigate to result
+        window.location.href = `/result/${data.result_file}`;
+
+      } catch (err) {
+        overlay.classList.remove('active');
+        analyzeBtn.disabled = false;
+        showError(err.message || 'Something went wrong. Please try again.');
+      }
+    });
+  </script>
+</body>
+</html>

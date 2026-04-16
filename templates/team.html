@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team — AI Fall Detection System</title>
+  <meta name="description" content="Meet the Batch-6 team behind the AI Fall Detection Monitoring System.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="shield">🛡</div> FallGuard AI
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/features">Features</a>
+      <a href="/team" style="color:var(--teal);">Team</a>
+    </div>
+    <div class="nav-auth">
+      <a href="/login"    class="btn btn-ghost">Login</a>
+      <a href="/register" class="btn btn-primary">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO STRIP ═══ -->
+  <div style="
+    background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(20,184,166,0.14) 0%, transparent 70%);
+    text-align:center; padding: 72px 24px 56px;
+  ">
+    <span style="color:#14B8A6;font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;">
+      The Developers
+    </span>
+    <h1 style="font-size:clamp(2rem,4vw,3rem);font-weight:800;margin:14px 0 10px;">
+      Meet the <span class="gradient-text">Team</span>
+    </h1>
+    <p style="color:var(--text-muted);font-size:1rem;max-width:480px;margin:0 auto;">
+      Batch-6 &mdash; AI Fall Detection Monitoring System &mdash; Final Year Project 2026
+    </p>
+  </div>
+
+  <!-- ═══ TEAM CARDS ═══ -->
+  <section class="team-section">
+    <div class="team-cards-row">
+
+      <!-- Shaima Sultana -->
+      <div class="member-card">
+        <div class="member-avatar">SS</div>
+        <h3 class="member-name">Shaima Sultana</h3>
+        <p class="member-roll">22L51A7216</p>
+      </div>
+
+      <!-- Sidrah Waris -->
+      <div class="member-card">
+        <div class="member-avatar">SW</div>
+        <h3 class="member-name">Sidrah Waris</h3>
+        <p class="member-roll">22L51A7218</p>
+      </div>
+
+      <!-- Summaiya Unnisa — HIGHLIGHTED -->
+      <div class="member-card member-card--highlight">
+        <div class="member-avatar member-avatar--highlight">SU</div>
+        <h3 class="member-name">Summaiya Unnisa</h3>
+        <p class="member-roll">22L51A7219</p>
+        <span class="member-badge">Project Lead</span>
+      </div>
+
+      <!-- Zainab Nazneen -->
+      <div class="member-card">
+        <div class="member-avatar">ZN</div>
+        <h3 class="member-name">Zainab Nazneen</h3>
+        <p class="member-roll">22L51A7223</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ PROJECT NOTE ═══ -->
+  <div style="max-width:640px;margin:56px auto 80px;text-align:center;padding:0 24px;">
+    <div class="card" style="padding:36px;">
+      <h3 style="color:var(--teal);font-size:1.1rem;margin-bottom:10px;">Final Year Project</h3>
+      <p style="color:var(--text-muted);line-height:1.8;font-size:0.92rem;">
+        This system was developed as a final year AI project to demonstrate the practical
+        application of computer vision and deep learning in real-world safety monitoring
+        scenarios using YOLO and Flask.
+      </p>
+      <div style="margin-top:24px;">
+        <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <h3>AI Fall Detection Monitoring System</h3>
+    <p>Developed as a Final Year Project</p>
+    <p style="margin-top:12px;color:var(--text-muted);font-size:0.9rem;">
+      Created By &nbsp;<strong style="color:#14B8A6;">Batch-6</strong>
+    </p>
+    <p style="margin-top:18px;font-size:0.78rem;color:var(--text-muted);">&copy; 2026 All Rights Reserved</p>
+  </footer>
+
+</body>
+</html>

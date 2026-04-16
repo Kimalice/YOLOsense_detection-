@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — AI Fall Detection System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <div class="shield">🛡</div> FallGuard AI
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/features">Features</a>
+      <a href="/team">Team</a>
+    </div>
+    <div class="nav-auth">
+      <a href="/login"    class="btn btn-ghost">Login</a>
+      <a href="/register" class="btn btn-primary">Sign Up</a>
+    </div>
+  </nav>
+
+  <div class="section-page">
+    <p class="section-sub" style="color:var(--teal);font-weight:600;font-size:0.85rem;text-transform:uppercase;letter-spacing:.08em;">About the Project</p>
+    <h2 class="section-title">Redefining Safety<br><span class="gradient-text">Through AI Vision</span></h2>
+    <p class="section-sub" style="margin-top:-30px;">
+      An intelligent fall detection system developed to prevent injury through proactive AI monitoring.
+    </p>
+
+    <div class="grid-2" style="margin-top:48px; align-items:start;">
+      <div class="card">
+        <h3 style="color:var(--teal);margin-bottom:14px;">Our Mission</h3>
+        <p style="color:var(--text-muted);line-height:1.8;">
+          The AI Fall Detection Monitoring System was built to drastically improve the response time in safety-critical situations. By leveraging YOLOv8's real-time person detection, we analyze body posture frame-by-frame to identify when someone has fallen.
+        </p>
+        <p style="color:var(--text-muted);line-height:1.8;margin-top:12px;">
+          Unlike other detection systems that only draw bounding boxes, our system includes posture analysis with <strong style="color:var(--text);">temporal confirmation</strong> — requiring 5 consecutive horizontal frames before triggering an alarm to eliminate false positives.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="color:var(--teal);margin-bottom:14px;">System Architecture</h3>
+        <div style="font-size:0.9rem;line-height:2;color:var(--text-muted);">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--teal);">→</span> Camera / Video Input</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--teal);">→</span> Frame Processing (OpenCV)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--teal);">→</span> YOLO Person Detection</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--teal);">→</span> Posture Analysis (Width/Height ratio)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--teal);">→</span> Temporal Fall Confirmation (5 frames)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="color:var(--red);">→</span> <strong style="color:var(--red);">Alarm Trigger</strong></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span style="color:var(--teal);">→</span> Dashboard UI Update</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <h3>AI Fall Detection Monitoring System</h3>
+    <p>Developed as a Final Year Project</p>
+    <p style="margin-top:16px;">Created By <strong>[NAME WILL BE ADDED LATER]</strong></p>
+    <p style="margin-top:16px;font-size:0.8rem;">&copy; 2026 All Rights Reserved</p>
+  </footer>
+
+</body>
+</html>

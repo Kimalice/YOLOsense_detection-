@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+*.spec
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+proj/
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/
+
+# ML Model weights (large binary files)
+*.pt
+*.pth
+*.onnx
+*.weights
+runs/
+
+# Uploaded / processed videos (user data)
+uploads/
+results/
+demo_videos/
+
+# Training dataset (large images — use Roboflow/HuggingFace for dataset hosting)
+data/
+
+# Database and logs
+*.db
+*.sqlite3
+events_log.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.*
