@@ -1,5 +1,5 @@
 """
-AI Fall Detection Monitoring System
+YOLOsense — Real-Time Human Activity and Intelligent Fall Detection System Using YOLO
 Backend: Flask + OpenCV + Ultralytics YOLO
 Fall Detection: Bounding-box posture analysis with temporal confirmation
 """
@@ -28,7 +28,7 @@ except ImportError:
 # APP CONFIG
 # ════════════════════════════════════════════════
 app = Flask(__name__)
-app.secret_key = "fallguard-ai-secret-key-2026"
+app.secret_key = "yolosense-secret-key-2026"
 
 # Global alarm flag (set by detection, read by /api/status)
 alarm = False
@@ -60,9 +60,9 @@ MODEL_PATH = os.path.join(BASE_DIR, "yolov10n.pt")
 if not os.path.exists(MODEL_PATH):
     MODEL_PATH = os.path.join(MODEL_DIR, "yolov10n.pt")
 
-print(f"[FallGuard] Loading model: {MODEL_PATH}")
+print(f"[YOLOsense] Loading model: {MODEL_PATH}")
 model = YOLO(MODEL_PATH)
-print("[FallGuard] Model loaded successfully.")
+print("[YOLOsense] Model loaded successfully.")
 
 # Detection parameters
 PERSON_CLASS_ID  = 0      # COCO class 0 = person
@@ -74,7 +74,7 @@ DROP_THRESHOLD   = 35     # Pixels of sudden downward center movement = fall
 EDGE_THRESHOLD   = 80     # Pixels from edge to trigger pre-fall warning
 
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
-print(f"[FallGuard] FFmpeg available: {HAS_FFMPEG}")
+print(f"[YOLOsense] FFmpeg available: {HAS_FFMPEG}")
 
 
 # ════════════════════════════════════════════════
@@ -449,7 +449,7 @@ def process_video(input_path: str):
     cached_fall     = False
     cached_prefall  = False
 
-    print(f"[FallGuard] Processing {total_frames} frames @ {fps} FPS ...")
+    print(f"[YOLOsense] Processing {total_frames} frames @ {fps} FPS ...")
 
     while cap.isOpened():
         ret, frame = cap.read()
@@ -528,7 +528,7 @@ def process_video(input_path: str):
 
     stats["fall_frames"]    = fall_frame_count
     stats["pre_fall_frames"] = prefall_frame_count
-    print(f"[FallGuard] Done. Falls: {fall_frame_count}/{frame_idx} frames  "
+    print(f"[YOLOsense] Done. Falls: {fall_frame_count}/{frame_idx} frames  "
           f"Pre-falls: {prefall_frame_count}/{frame_idx} frames")
 
     # Deduplicate fall timestamps (keep one per second)
@@ -701,6 +701,8 @@ def logout():
 
 @app.route("/dashboard")
 def dashboard():
+    if 'user' not in session:
+        return redirect(url_for('login'))
     return render_template("dashboard.html")
 
 
@@ -711,6 +713,8 @@ def dashboard():
 @app.route("/process", methods=["POST"])
 def process_upload():
     """Receive uploaded media file, run detection, return JSON."""
+    if 'user' not in session:
+        return jsonify({"error": "Authentication required."}), 401
     if "file" not in request.files:
         return jsonify({"error": "No file uploaded."}), 400
 
@@ -746,6 +750,8 @@ def process_upload():
 @app.route("/process_demo/<demo_id>")
 def process_demo(demo_id):
     """Run detection on a built-in demo video."""
+    if 'user' not in session:
+        return jsonify({"error": "Authentication required."}), 401
     demo_files = [f for f in os.listdir(DEMO_DIR) if allowed_file(f)]
     if not demo_files:
         return jsonify({"error": "No demo videos found in demo_videos/. Add some to test!"}), 404
@@ -775,6 +781,8 @@ def process_demo(demo_id):
 @app.route("/video_feed")
 def video_feed():
     """Live webcam MJPEG streaming endpoint."""
+    if 'user' not in session:
+        return redirect(url_for('login'))
     return Response(gen_frames(), mimetype="multipart/x-mixed-replace; boundary=frame")
 
 
@@ -791,6 +799,8 @@ def system_status():
 @app.route("/api/events")
 def get_events():
     """Return the full events log as JSON."""
+    if 'user' not in session:
+        return jsonify({"error": "Authentication required."}), 401
     events = []
     if os.path.exists(EVENTS_LOG):
         try:
@@ -808,6 +818,8 @@ def get_events():
 @app.route("/export_report")
 def export_report():
     """Generate and serve a PDF safety report with fall screenshots."""
+    if 'user' not in session:
+        return redirect(url_for('login'))
     if not HAS_FPDF:
         return "fpdf2 not installed. Run: pip install fpdf2", 500
 
@@ -829,7 +841,7 @@ def export_report():
     # ── Cover / Summary page ──
     pdf.add_page()
     pdf.set_font("Arial", "B", 18)
-    pdf.cell(0, 12, "AI Fall Detection Monitoring Report", ln=True, align="C")
+    pdf.cell(0, 12, "YOLOsense Fall Detection Monitoring Report", ln=True, align="C")
     pdf.set_font("Arial", "", 10)
     pdf.cell(0, 8, f"Generated: {now_str}", ln=True, align="C")
     pdf.ln(8)
@@ -933,9 +945,9 @@ def serve_upload(filename):
 # ════════════════════════════════════════════════
 if __name__ == "__main__":
     print()
-    print("=" * 54)
-    print("   AI Fall Detection Monitoring System")
+    print("=" * 70)
+    print("   YOLOsense — Real-Time Human Activity and Intelligent Fall Detection")
     print("   http://127.0.0.1:5000")
-    print("=" * 54)
+    print("=" * 70)
     print()
     app.run(debug=True, host="0.0.0.0", port=5000)
