@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — YOLOsense Fall Detection System</title>
+  <title>YOLOsense - A real-time intelligent human fall detection and pre-fall warning system</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
@@ -33,6 +33,10 @@
       <div class="nav-item" id="nav-history" onclick="showSection('history')">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         Detection History
+      </div>
+      <div class="nav-item" id="nav-metrics" onclick="location.href='/performance'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+        Performance Metrics
       </div>
     </nav>
 
@@ -70,7 +74,7 @@
       <!-- ══ GLOBAL RISK INDICATOR (always visible) ══ -->
       <div class="risk-card" id="risk-card">
         <div class="risk-left">
-          <h3>YOLOsense Safety Status</h3>
+          <h3>Safety Status</h3>
           <div class="risk-level" id="risk-level">LOW</div>
           <div class="risk-msg"  id="risk-msg">System Monitoring Active</div>
         </div>
@@ -167,7 +171,7 @@
           <div class="cam-placeholder" id="cam-placeholder">
             <div class="icon">📷</div>
             <p>Camera is currently inactive</p>
-            <button class="btn btn-primary" onclick="startCamera()">Start Camera</button>
+            <button class="btn btn-primary" onclick="enableAudio(); startCamera()">Start Camera</button>
           </div>
           <!-- Live Feed -->
           <img id="live-feed" class="video-feed hidden" alt="Live Camera Feed">
@@ -181,7 +185,7 @@
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
             <button id="btn-stop-alarm" class="btn btn-danger hidden" onclick="stopAlarm()">
-              🔕 STOP ALARM
+              &#x1F515; STOP ALARM
             </button>
             <button class="btn btn-ghost" onclick="stopCamera()">Stop Camera</button>
           </div>
@@ -287,24 +291,74 @@
   </div><!-- /main -->
 </div><!-- /app-shell -->
 
-<!-- Audio Alarm -->
-<audio id="alarm-audio" preload="auto">
-  <source src="{{ url_for('static', filename='alarm.wav') }}" type="audio/wav">
-</audio>
+<!-- Audio -->
+<audio id="alarm-audio" src="/static/audio/alarm.wav" preload="auto"></audio>
 
 <script>
-/* ═══════════════════════════════════════════
-   YOLOsense — Dashboard Application JS
-   ═══════════════════════════════════════════ */
+/* ===================================================
+   YOLOsense - A real-time intelligent human fall detection and pre-fall warning system — Dashboard JS
+   =================================================== */
 
 // ── State ──
-let currentFile    = null;
-let alarmPlaying   = false;
-let alarmTimeout   = null;
-let lastAlarmTime  = 0;
-let pollInterval   = null;
+let currentFile  = null;
+let pollInterval = null;
+let lastFallState = false;
+let lastPreFallState = false;
 
-const audio = document.getElementById('alarm-audio');
+// ── Alarm cooldown ──
+let lastAlarmTime = 0;
+let alarmCooldown = 5000;
+
+function canPlayAlarm(){
+    let now = Date.now();
+    if(now - lastAlarmTime > alarmCooldown){
+        lastAlarmTime = now;
+        return true;
+    }
+    return false;
+}
+
+// ── Audio unlock (must be triggered by user gesture) ──
+let audioEnabled = false;
+
+function enableAudio() {
+  const alarm = document.getElementById('alarm-audio');
+  alarm.play().then(() => {
+    alarm.pause();
+    alarm.currentTime = 0;
+    audioEnabled = true;
+  }).catch(() => {});
+}
+
+let alarmPlaying = false;
+
+function playAlarm(){
+    let alarm = document.getElementById("alarm-audio");
+
+    if(!alarm || alarmPlaying) return;
+    
+    alarmPlaying = true;
+    alarm.loop = true;
+    alarm.currentTime = 0;
+    alarm.play().catch(()=>{});
+
+    setTimeout(()=>{
+        alarm.pause();
+        alarm.loop = false;
+        alarm.currentTime = 0;
+        alarmPlaying = false;
+    },10000);
+}
+
+// ── Stop alarm manually ──
+function stopAlarm() {
+  const alarm = document.getElementById('alarm-audio');
+  alarm.pause();
+  alarm.loop = false;
+  alarm.currentTime = 0;
+  alarmPlaying = false;
+  document.getElementById('btn-stop-alarm').classList.add('hidden');
+}
 
 // ── Section Display ──
 function showSection(name) {
@@ -314,7 +368,12 @@ function showSection(name) {
   document.getElementById('sec-' + name).classList.add('active');
   document.getElementById('nav-' + name).classList.add('active');
 
-  const titles = { dashboard:'Dashboard', live:'Live Camera', upload:'Upload Media', history:'Detection History' };
+  const titles = {
+    dashboard: 'Dashboard',
+    live:      'Live Camera',
+    upload:    'Upload Media',
+    history:   'Detection History',
+  };
   document.getElementById('page-heading').textContent = titles[name] || name;
 
   if (name !== 'live') stopCamera();
@@ -349,63 +408,59 @@ function setRisk(level) {
 }
 
 // ════════════════════════════════
-// ALARM
-// ════════════════════════════════
-function playAlarm() {
-  if (Date.now() - lastAlarmTime < 10000 && alarmPlaying) return;
-  alarmPlaying  = true;
-  lastAlarmTime = Date.now();
-  audio.loop    = true;
-  audio.play().catch(() => {});
-  document.getElementById('btn-stop-alarm').classList.remove('hidden');
-
-  if (alarmTimeout) clearTimeout(alarmTimeout);
-  alarmTimeout = setTimeout(stopAlarm, 10000);
-}
-
-function stopAlarm() {
-  audio.pause();
-  audio.currentTime = 0;
-  alarmPlaying = false;
-  if (alarmTimeout) { clearTimeout(alarmTimeout); alarmTimeout = null; }
-  document.getElementById('btn-stop-alarm').classList.add('hidden');
-}
-
-// ════════════════════════════════
 // LIVE CAMERA
 // ════════════════════════════════
 function startCamera() {
-  const feed = document.getElementById('live-feed');
-  const ph   = document.getElementById('cam-placeholder');
+  const feed     = document.getElementById('live-feed');
+  const ph       = document.getElementById('cam-placeholder');
+  const statusEl = document.getElementById('live-status');
 
   feed.src = '/video_feed';
   feed.classList.remove('hidden');
   ph.classList.add('hidden');
-
-  const statusEl = document.getElementById('live-status');
   statusEl.className = 'status-text';
   statusEl.innerHTML = '<span class="pulse-dot"></span> STATUS: Monitoring';
 
-  // Poll for alarm state
+  // Poll API every 1 s
   if (pollInterval) clearInterval(pollInterval);
   pollInterval = setInterval(async () => {
     try {
       const r    = await fetch('/api/status');
       const data = await r.json();
+
+      if (!data) return;
+
+      let currentFallState = data.alarm === true;
+      let currentPreFallState = (data.prefall === true && data.risk === 'HIGH');
+
       if (data.alarm) {
-        statusEl.className   = 'status-text danger';
-        statusEl.innerHTML   = '🚨 FALL DETECTED';
+        statusEl.className = 'status-text danger';
+        statusEl.innerHTML = '&#x1F6A8; FALL DETECTED';
         setRisk('high');
-        playAlarm();
-        setTimeout(() => {
-          if (!alarmPlaying) {
-            statusEl.className = 'status-text';
-            statusEl.innerHTML = '<span class="pulse-dot"></span> STATUS: Monitoring';
-            setRisk('low');
-          }
-        }, 11000);
+        document.getElementById('btn-stop-alarm').classList.remove('hidden');
+      } else if (data.prefall) {
+        statusEl.className = 'status-text warning';
+        statusEl.innerHTML = '&#x26A0; PRE-FALL WARNING';
+        setRisk('medium');
+      } else {
+        if (!audioEnabled || document.getElementById('alarm-audio').paused) {
+          statusEl.className = 'status-text';
+          statusEl.innerHTML = '<span class="pulse-dot"></span> STATUS: Monitoring';
+          setRisk('low');
+        }
       }
-    } catch (e) {}
+
+      if (currentFallState && !lastFallState && canPlayAlarm()) {
+          playAlarm();
+      }
+      if (currentPreFallState && !lastPreFallState && canPlayAlarm()) {
+          playAlarm();
+      }
+
+      lastFallState = currentFallState;
+      lastPreFallState = currentPreFallState;
+
+    } catch(e) {}
   }, 1000);
 }
 
@@ -528,6 +583,7 @@ function showResults(resultFile, stats, origName) {
     statusEl.textContent = '⚠ PRE-FALL WARNING';
     panel.style.borderColor = 'var(--amber)';
     setRisk('medium');
+    
     eventType = 'Pre-Fall Risk';
   } else {
     statusEl.className   = 'status-text';
@@ -536,7 +592,12 @@ function showResults(resultFile, stats, origName) {
     setRisk('low');
   }
 
-  // Timeline
+  if (stats.fall_detected) {
+    if (canPlayAlarm()) playAlarm();
+    document.getElementById('btn-stop-alarm').classList.remove('hidden');
+  } else if (stats.pre_fall_detected) {
+    if (canPlayAlarm()) playAlarm();
+  }
   if (stats.timeline && stats.timeline.length > 0) {
     document.getElementById('timeline-section').classList.remove('hidden');
     document.getElementById('timeline-list').innerHTML = stats.timeline.map(t => {

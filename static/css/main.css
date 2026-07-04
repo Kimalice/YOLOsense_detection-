@@ -6,32 +6,32 @@
 
 /* ─── CSS Variables ─────────────────────────────────────────── */
 :root {
-  --bg-primary:    #0B0F19;
-  --bg-secondary:  #111827;
-  --bg-card:       #131c2e;
-  --blue-primary:  #2563EB;
-  --blue-light:    #3B82F6;
-  --blue-glow:     rgba(37, 99, 235, 0.35);
-  --green:         #22C55E;
-  --green-glow:    rgba(34, 197, 94, 0.3);
-  --red:           #EF4444;
-  --red-glow:      rgba(239, 68, 68, 0.3);
-  --yellow:        #F59E0B;
-  --text-primary:  #F9FAFB;
-  --text-secondary:#9CA3AF;
-  --text-muted:    #6B7280;
-  --border:        rgba(255,255,255,0.07);
-  --border-blue:   rgba(37,99,235,0.4);
-  --glass-bg:      rgba(17, 24, 39, 0.7);
-  --glass-border:  rgba(255,255,255,0.08);
+  --bg-primary:    #070B14;
+  --bg-secondary:  #0D1526;
+  --bg-card:       #0F1B30;
+  --blue-primary:  #0EA5E9;
+  --blue-light:    #38BDF8;
+  --blue-glow:     rgba(14, 165, 233, 0.35);
+  --green:         #22D3EE;
+  --green-glow:    rgba(34, 211, 238, 0.30);
+  --red:           #FF2D2D;
+  --red-glow:      rgba(255, 45, 45, 0.35);
+  --yellow:        #FB923C;
+  --text-primary:  #F0F6FF;
+  --text-secondary:#94A3B8;
+  --text-muted:    #64748B;
+  --border:        rgba(255,255,255,0.06);
+  --border-blue:   rgba(14,165,233,0.35);
+  --glass-bg:      rgba(13, 21, 38, 0.75);
+  --glass-border:  rgba(14,165,233,0.08);
   --sidebar-w:     260px;
   --header-h:      64px;
   --radius-sm:     8px;
   --radius-md:     12px;
   --radius-lg:     18px;
   --radius-xl:     24px;
-  --shadow-blue:   0 0 30px rgba(37,99,235,0.2);
-  --shadow-card:   0 4px 24px rgba(0,0,0,0.4);
+  --shadow-blue:   0 0 30px rgba(14,165,233,0.18);
+  --shadow-card:   0 4px 24px rgba(0,0,0,0.5);
   --transition:    all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -70,7 +70,7 @@ ul { list-style: none; }
 
 /* ─── Gradient Text ──────────────────────────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, var(--blue-light), #818CF8, var(--green));
+  background: linear-gradient(135deg, #0EA5E9, #6366F1, #22D3EE);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -85,8 +85,8 @@ ul { list-style: none; }
   pointer-events: none;
   animation: floatOrb 8s ease-in-out infinite;
 }
-.orb-blue { background: var(--blue-primary); width: 400px; height: 400px; }
-.orb-green { background: var(--green); width: 300px; height: 300px; animation-delay: -4s; }
+.orb-blue { background: #0EA5E9; width: 400px; height: 400px; }
+.orb-green { background: #6366F1; width: 300px; height: 300px; animation-delay: -4s; }
 
 @keyframes floatOrb {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -117,36 +117,36 @@ ul { list-style: none; }
 .btn:hover::before { opacity: 1; }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--blue-primary), #1D4ED8);
+  background: linear-gradient(135deg, #0EA5E9, #0284C7);
   color: #fff;
-  box-shadow: 0 4px 20px var(--blue-glow);
+  box-shadow: 0 4px 20px rgba(14, 165, 233, 0.4);
 }
 .btn-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 32px var(--blue-glow);
+  box-shadow: 0 8px 32px rgba(14, 165, 233, 0.55);
 }
 .btn-outline {
   background: transparent;
   color: var(--text-primary);
-  border: 1px solid var(--border-blue);
+  border: 1px solid rgba(14,165,233,0.4);
 }
 .btn-outline:hover {
-  background: var(--blue-glow);
+  background: rgba(14,165,233,0.1);
   transform: translateY(-2px);
   border-color: var(--blue-primary);
 }
 .btn-green {
-  background: linear-gradient(135deg, var(--green), #16A34A);
+  background: linear-gradient(135deg, #0EA5E9, #6366F1);
   color: #fff;
-  box-shadow: 0 4px 20px var(--green-glow);
+  box-shadow: 0 4px 20px rgba(14,165,233,0.35);
 }
-.btn-green:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--green-glow); }
+.btn-green:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(14,165,233,0.5); }
 .btn-danger {
-  background: linear-gradient(135deg, var(--red), #B91C1C);
+  background: linear-gradient(135deg, #FF2D2D, #B91C1C);
   color: #fff;
-  box-shadow: 0 4px 20px var(--red-glow);
+  box-shadow: 0 4px 20px rgba(255,45,45,0.4);
 }
-.btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--red-glow); }
+.btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,45,45,0.55); }
 .btn-sm { padding: 8px 16px; font-size: 0.85rem; }
 .btn-lg { padding: 16px 36px; font-size: 1.05rem; }
 
@@ -323,7 +323,7 @@ ul { list-style: none; }
 }
 .sidebar-logo-icon {
   width: 38px; height: 38px;
-  background: linear-gradient(135deg, var(--blue-primary), #7C3AED);
+  background: linear-gradient(135deg, #0EA5E9, #6366F1);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
@@ -373,9 +373,9 @@ ul { list-style: none; }
   color: var(--text-primary);
 }
 .nav-item.active {
-  background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(37,99,235,0.08));
+  background: linear-gradient(135deg, rgba(14,165,233,0.18), rgba(14,165,233,0.07));
   color: var(--blue-light);
-  border: 1px solid rgba(37,99,235,0.2);
+  border: 1px solid rgba(14,165,233,0.22);
 }
 .nav-item.active::before {
   content: '';
@@ -402,7 +402,7 @@ ul { list-style: none; }
 }
 .user-avatar {
   width: 34px; height: 34px;
-  background: linear-gradient(135deg, var(--blue-primary), #7C3AED);
+  background: linear-gradient(135deg, #0EA5E9, #6366F1);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -574,7 +574,7 @@ ul { list-style: none; }
 .confidence-bar {
   height: 100%;
   border-radius: 99px;
-  background: linear-gradient(90deg, var(--blue-primary), var(--green));
+  background: linear-gradient(90deg, #0EA5E9, #6366F1);
   transition: width 0.5s ease;
 }
 @keyframes flashText {
@@ -696,6 +696,6 @@ ul { list-style: none; }
 /* ─── Glow Border ────────────────────────────────────────────── */
 .glow-border {
   background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
-              linear-gradient(135deg, var(--blue-primary), #7C3AED, var(--green)) border-box;
+              linear-gradient(135deg, #0EA5E9, #6366F1, #22D3EE) border-box;
   border: 1px solid transparent;
 }

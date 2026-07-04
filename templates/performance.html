@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Metrics — YOLOsense - A real-time intelligent human fall detection and pre-fall warning system</title>
+  <meta name="description" content="Live performance evaluation for YOLOsense - A real-time intelligent human fall detection and pre-fall warning system — accuracy, precision, recall and FPS charts.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Page-specific extras ── */
+    .perf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 1100px) { .perf-grid { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 600px)  { .perf-grid { grid-template-columns: 1fr; } }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .3s, box-shadow .3s, transform .25s;
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(20,184,166,.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .metric-card:hover {
+      border-color: var(--border-teal);
+      box-shadow: 0 0 22px var(--teal-glow);
+      transform: translateY(-3px);
+    }
+    .metric-card .m-icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .metric-card .m-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+      transition: color .4s;
+    }
+    .metric-card .m-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .metric-card .m-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .metric-bar {
+      height: 3px;
+      border-radius: 99px;
+      background: var(--border);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width .6s ease;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .chart-full { grid-column: 1 / -1; }
+
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .chart-full  { grid-column: 1; }
+    }
+
+    .chart-card {
+      background: rgba(17,24,39,.7);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .chart-card:hover {
+      border-color: var(--border-teal);
+      box-shadow: 0 0 20px var(--teal-glow);
+    }
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .chart-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--teal-dim);
+      border: 1px solid var(--border-teal);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      color: var(--teal);
+    }
+    .chart-badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 220px;
+    }
+    .chart-full .chart-canvas-wrap { height: 200px; }
+
+    /* live pill */
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34,197,94,.08);
+      border: 1px solid rgba(34,197,94,.3);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* explanation card */
+    .explain-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+    }
+    .explain-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .explain-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+    .explain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .explain-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+    .explain-item .e-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 5px;
+    }
+    .explain-item .e-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* spinner */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══════ SIDEBAR ═══════ -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="shield">🛡</div>
+      YOLOsense
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item" onclick="location.href='/dashboard'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="location.href='/dashboard#live'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+        Live Camera
+      </div>
+      <div class="nav-item" onclick="location.href='/dashboard#upload'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Upload Media
+      </div>
+      <div class="nav-item" onclick="location.href='/dashboard#history'">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Detection History
+      </div>
+      <div class="nav-item active" id="nav-metrics">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 20V10M18 20V4M6 20v-4"/>
+        </svg>
+        Performance Metrics
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/profile" class="nav-item" style="text-decoration:none;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        Profile
+      </a>
+      <a href="/logout" class="nav-item" style="text-decoration:none;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══════ MAIN ═══════ -->
+  <div class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <h1 class="topbar-title">Performance Metrics & Analytics</h1>
+      <div class="topbar-right">
+        <div class="live-pill" id="live-indicator">
+          <span class="pulse-dot text-green"></span>
+          Live — updating every 2s
+        </div>
+        <div id="loading-spinner" class="spinner hidden"></div>
+        <a href="/dashboard" style="text-decoration:none;">
+          <div class="avatar" title="Dashboard">YS</div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-area">
+
+      <!-- ── METRIC CARDS ── -->
+      <div class="perf-grid">
+
+        <!-- Accuracy -->
+        <div class="metric-card">
+          <span class="m-icon">🎯</span>
+          <div class="m-value" id="card-accuracy" style="color:var(--teal);">—</div>
+          <div class="m-label">Accuracy</div>
+          <div class="m-sub">Correct / Total detections</div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="bar-accuracy" style="width:0%;background:var(--teal);"></div></div>
+        </div>
+
+        <!-- FPS -->
+        <div class="metric-card">
+          <span class="m-icon">⚡</span>
+          <div class="m-value" id="card-fps" style="color:var(--green);">—</div>
+          <div class="m-label">Processing FPS</div>
+          <div class="m-sub">Frames per second (avg)</div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="bar-fps" style="width:0%;background:var(--green);"></div></div>
+        </div>
+
+        <!-- Total Falls -->
+        <div class="metric-card">
+          <span class="m-icon">🚨</span>
+          <div class="m-value" id="card-falls" style="color:var(--red);">—</div>
+          <div class="m-label">Total Falls Detected</div>
+          <div class="m-sub">Confirmed fall events</div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="bar-falls" style="width:0%;background:var(--red);"></div></div>
+        </div>
+
+        <!-- Pre-Falls -->
+        <div class="metric-card">
+          <span class="m-icon">⚠</span>
+          <div class="m-value" id="card-prefalls" style="color:var(--amber);">—</div>
+          <div class="m-label">Pre-Fall Warnings</div>
+          <div class="m-sub">Edge-proximity alerts</div>
+          <div class="metric-bar"><div class="metric-bar-fill" id="bar-prefalls" style="width:0%;background:var(--amber);"></div></div>
+        </div>
+
+      </div>
+
+      <!-- ── CHARTS ROW 1 ── -->
+      <div class="charts-grid">
+
+        <!-- Chart 1: Accuracy / Precision / Recall -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">
+              <div class="chart-icon">📊</div>
+              Performance Metrics
+            </div>
+            <span class="chart-badge badge badge-teal">Bar Chart</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-metrics"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Falls vs Pre-Falls -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">
+              <div class="chart-icon">🆚</div>
+              Fall vs Pre-Fall Count
+            </div>
+            <span class="chart-badge badge badge-red">Bar Chart</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-events"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: FPS over time (full width) -->
+        <div class="chart-card chart-full">
+          <div class="chart-header">
+            <div class="chart-title">
+              <div class="chart-icon">📈</div>
+              Processing FPS — Live Timeline
+            </div>
+            <span class="chart-badge badge badge-green">Line Chart</span>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-fps"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── SECONDARY STATS ── -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="card">
+          <h3 style="font-size:.88rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;">
+            Detailed Metrics
+          </h3>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:.88rem;">
+            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
+              <span class="text-muted">Precision</span>
+              <strong id="stat-precision" style="color:var(--teal);">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
+              <span class="text-muted">Recall</span>
+              <strong id="stat-recall" style="color:var(--green);">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--border);">
+              <span class="text-muted">Total Frames Processed</span>
+              <strong id="stat-frames">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span class="text-muted">Session Uptime</span>
+              <strong id="stat-elapsed">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:.88rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:16px;">
+            System Health
+          </h3>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+                <span class="text-muted">Detection Accuracy</span>
+                <span id="health-accuracy" style="font-weight:700;color:var(--teal);">—</span>
+              </div>
+              <div class="metric-bar" style="height:6px;">
+                <div class="metric-bar-fill" id="hbar-accuracy" style="width:0%;background:var(--teal);"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+                <span class="text-muted">Precision Score</span>
+                <span id="health-precision" style="font-weight:700;color:var(--green);">—</span>
+              </div>
+              <div class="metric-bar" style="height:6px;">
+                <div class="metric-bar-fill" id="hbar-precision" style="width:0%;background:var(--green);"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;">
+                <span class="text-muted">Recall Score</span>
+                <span id="health-recall" style="font-weight:700;color:var(--amber);">—</span>
+              </div>
+              <div class="metric-bar" style="height:6px;">
+                <div class="metric-bar-fill" id="hbar-recall" style="width:0%;background:var(--amber);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── EXPLANATION SECTION ── -->
+      <div class="explain-card">
+        <h3>
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Performance Evaluation
+        </h3>
+        <p>
+          This system evaluates performance using accuracy, precision, recall, and processing speed (FPS).
+          High recall ensures fall events are not missed, while high precision reduces false alarms.
+          The system maintains real-time performance suitable for safety monitoring environments.
+        </p>
+        <div class="explain-grid">
+          <div class="explain-item">
+            <div class="e-label">Accuracy</div>
+            <div class="e-desc">Ratio of correctly identified events (falls + pre-falls) to all events including false positives. Target: ≥ 95%.</div>
+          </div>
+          <div class="explain-item">
+            <div class="e-label">Precision</div>
+            <div class="e-desc">Of all fall alarms raised, the proportion that were genuine falls. High precision means fewer unnecessary alerts.</div>
+          </div>
+          <div class="explain-item">
+            <div class="e-label">Recall</div>
+            <div class="e-desc">Proportion of actual fall events that were successfully detected. High recall means fewer missed falls — critical for safety.</div>
+          </div>
+          <div class="explain-item">
+            <div class="e-label">FPS</div>
+            <div class="e-desc">Average frames processed per second across all detection pipelines. Higher FPS means lower detection latency.</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-area -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<script>
+/* ═══════════════════════════════════════════════
+   YOLOsense - A real-time intelligent human fall detection and pre-fall warning system — Performance Metrics Live Dashboard
+   ═══════════════════════════════════════════════ */
+
+// ── Chart.js global defaults ──
+Chart.defaults.color          = '#6B7280';
+Chart.defaults.font.family    = "'Inter', system-ui, sans-serif";
+Chart.defaults.font.size      = 12;
+Chart.defaults.plugins.legend.display = false;
+
+const COLORS = {
+  teal:   '#14B8A6',
+  green:  '#22C55E',
+  red:    '#EF4444',
+  amber:  '#F59E0B',
+  purple: '#A855F7',
+  border: 'rgba(255,255,255,0.06)',
+};
+
+const gridOpts = {
+  color: 'rgba(255,255,255,0.05)',
+  drawBorder: false,
+};
+const tickOpts = { color: '#6B7280' };
+
+// ── Chart 1: Performance Metrics (Accuracy / Precision / Recall) ──
+const metricsChart = new Chart(document.getElementById('chart-metrics'), {
+  type: 'bar',
+  data: {
+    labels: ['Accuracy', 'Precision', 'Recall'],
+    datasets: [{
+      data: [0, 0, 0],
+      backgroundColor: [
+        'rgba(20,184,166,0.75)',
+        'rgba(34,197,94,0.75)',
+        'rgba(245,158,11,0.75)',
+      ],
+      borderColor: [COLORS.teal, COLORS.green, COLORS.amber],
+      borderWidth: 1.5,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { grid: gridOpts, ticks: tickOpts },
+      y: {
+        min: 0, max: 100,
+        grid: gridOpts, ticks: { ...tickOpts, callback: v => v + '%' },
+      }
+    },
+    plugins: {
+      tooltip: {
+        callbacks: { label: ctx => ' ' + ctx.parsed.y.toFixed(1) + '%' }
+      }
+    },
+    animation: { duration: 600 },
+  }
+});
+
+// ── Chart 2: Fall vs Pre-Fall count ──
+const eventsChart = new Chart(document.getElementById('chart-events'), {
+  type: 'bar',
+  data: {
+    labels: ['Falls Detected', 'Pre-Fall Warnings'],
+    datasets: [{
+      data: [0, 0],
+      backgroundColor: ['rgba(239,68,68,0.75)', 'rgba(245,158,11,0.75)'],
+      borderColor: [COLORS.red, COLORS.amber],
+      borderWidth: 1.5,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { grid: gridOpts, ticks: tickOpts },
+      y: { grid: gridOpts, ticks: { ...tickOpts, precision: 0 }, beginAtZero: true },
+    },
+    plugins: {
+      tooltip: {
+        callbacks: { label: ctx => ' ' + ctx.parsed.y + ' events' }
+      }
+    },
+    animation: { duration: 600 },
+  }
+});
+
+// ── Chart 3: FPS over time (line) ──
+const fpsChart = new Chart(document.getElementById('chart-fps'), {
+  type: 'line',
+  data: {
+    labels: [],
+    datasets: [{
+      label: 'FPS',
+      data: [],
+      borderColor: COLORS.green,
+      backgroundColor: 'rgba(34,197,94,0.08)',
+      borderWidth: 2,
+      pointRadius: 4,
+      pointBackgroundColor: COLORS.green,
+      pointBorderColor: '#0B0F19',
+      pointBorderWidth: 2,
+      tension: 0.4,
+      fill: true,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { grid: gridOpts, ticks: { ...tickOpts, maxTicksLimit: 10, maxRotation: 0 } },
+      y: { grid: gridOpts, ticks: tickOpts, beginAtZero: true },
+    },
+    plugins: {
+      legend: { display: true, labels: { color: '#6B7280' } },
+      tooltip: {
+        callbacks: { label: ctx => ' ' + ctx.parsed.y + ' fps' }
+      }
+    },
+    animation: { duration: 400 },
+  }
+});
+
+// ── Helpers ──
+function setEl(id, val)   { const el = document.getElementById(id); if (el) el.textContent = val; }
+function setWidth(id, pct){ const el = document.getElementById(id); if (el) el.style.width = Math.min(pct, 100) + '%'; }
+
+function formatSecs(s) {
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = Math.floor(s % 60);
+  return h > 0
+    ? `${h}h ${m}m ${sec}s`
+    : m > 0 ? `${m}m ${sec}s` : `${sec}s`;
+}
+
+// ── Fetch & update everything ──
+async function refreshMetrics() {
+  document.getElementById('loading-spinner').classList.remove('hidden');
+  try {
+    const r    = await fetch('/api/performance');
+    if (!r.ok) return;
+    const d    = await r.json();
+
+    const acc  = d.accuracy  ?? 0;
+    const prec = d.precision ?? 0;
+    const rec  = d.recall    ?? 0;
+    const fps  = d.fps       ?? 0;
+    const falls   = d.falls    ?? 0;
+    const prefalls= d.prefalls ?? 0;
+    const frames  = d.frames   ?? 0;
+    const elapsed = d.elapsed  ?? 0;
+
+    // Metric cards
+    setEl('card-accuracy',  acc  + '%');
+    setEl('card-fps',       fps  + ' fps');
+    setEl('card-falls',     falls);
+    setEl('card-prefalls',  prefalls);
+
+    // Progress bars under metric cards
+    setWidth('bar-accuracy',  acc);
+    setWidth('bar-fps',       Math.min(fps / 60 * 100, 100));
+    const maxEvents = Math.max(falls + prefalls, 1);
+    setWidth('bar-falls',   falls   / maxEvents * 100);
+    setWidth('bar-prefalls',prefalls/ maxEvents * 100);
+
+    // Sidebar detailed stats
+    setEl('stat-precision', prec + '%');
+    setEl('stat-recall',    rec  + '%');
+    setEl('stat-frames',    frames.toLocaleString());
+    setEl('stat-elapsed',   formatSecs(elapsed));
+
+    // Health bars
+    setEl('health-accuracy',  acc  + '%'); setWidth('hbar-accuracy',  acc);
+    setEl('health-precision', prec + '%'); setWidth('hbar-precision', prec);
+    setEl('health-recall',    rec  + '%'); setWidth('hbar-recall',    rec);
+
+    // Chart 1: Accuracy / Precision / Recall
+    metricsChart.data.datasets[0].data = [acc, prec, rec];
+    metricsChart.update();
+
+    // Chart 2: Falls vs Pre-Falls
+    eventsChart.data.datasets[0].data = [falls, prefalls];
+    eventsChart.update();
+
+    // Chart 3: FPS timeline
+    const hist = d.fps_history ?? [];
+    if (hist.length > 0) {
+      fpsChart.data.labels = hist.map(h => h.t);
+      fpsChart.data.datasets[0].data = hist.map(h => h.fps);
+      fpsChart.update();
+    } else {
+      // No history yet — show single current reading with current time
+      const now = new Date().toLocaleTimeString();
+      if (fps > 0) {
+        if (fpsChart.data.labels.length === 0 || fpsChart.data.labels[fpsChart.data.labels.length-1] !== now) {
+          fpsChart.data.labels.push(now);
+          fpsChart.data.datasets[0].data.push(fps);
+          if (fpsChart.data.labels.length > 20) {
+            fpsChart.data.labels.shift();
+            fpsChart.data.datasets[0].data.shift();
+          }
+          fpsChart.update();
+        }
+      }
+    }
+
+  } catch (e) {
+    console.error('Performance fetch error:', e);
+  } finally {
+    document.getElementById('loading-spinner').classList.add('hidden');
+  }
+}
+
+// ── Initial load + polling every 2 seconds ──
+document.addEventListener('DOMContentLoaded', () => {
+  refreshMetrics();
+  setInterval(refreshMetrics, 2000);
+});
+</script>
+
+</body>
+</html>
